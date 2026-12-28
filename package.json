@@ -1,0 +1,45 @@
+{
+  "name": "sonic-the-card-game",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Non-commercial fan-made card game for 2 to 4 players, playable in the browser.",
+  "type": "module",
+  "packageManager": "pnpm@12.31.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "start": "pnpm build && pnpm serve",
+    "build": "vite build",
+    "serve": "tsx src/server/main.ts",
+    "dev": "concurrently -k -n server,client \"tsx watch src/server/main.ts\" \"vite\"",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "check": "concurrently -g -n types,lint,test \"pnpm typecheck\" \"pnpm lint\" \"pnpm test\""
+  },
+  "dependencies": {
+    "@fontsource/barlow-semi-condensed": "^6.0.1",
+    "@fontsource/kanit": "^6.0.1",
+    "@vitejs/plugin-react": "^6.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsx": "^4.23.16",
+    "vite": "^8.4.6",
+    "ws": "^8.23.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/ws": "^8.18.2",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "typescript": "6.0",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  }
+}

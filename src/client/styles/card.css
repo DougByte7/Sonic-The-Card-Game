@@ -1,0 +1,216 @@
+/* Cards size everything relative to their own width (cqw), so one design works at any size. */
+.card-frame,
+.table-card {
+  container-type: inline-size;
+  aspect-ratio: 5 / 7;
+}
+
+.card-frame--button,
+.table-card {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.card {
+  --tint: #1d56cc;
+  --tint-dark: #123b94;
+  --on-tint: #fff;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: max(2px, 1.6cqw) solid var(--ink);
+  border-radius: 6cqw;
+  background: #fff;
+  color: var(--ink);
+  font: 400 max(8px, 6.1cqw) / 1.18 var(--body);
+}
+
+.card--red {
+  --tint: #cf2533;
+  --tint-dark: #951420;
+}
+
+.card--yellow {
+  --tint: #f3bb12;
+  --tint-dark: #d39400;
+  --on-tint: var(--ink);
+}
+
+.card--white {
+  --tint: #dfe4ec;
+  --tint-dark: #b4bdcc;
+  --on-tint: var(--ink);
+}
+
+.card__header {
+  display: flex;
+  align-items: center;
+  gap: 3cqw;
+  min-height: 19cqw;
+  padding: 1cqw 3cqw 1cqw 2cqw;
+  background: var(--tint);
+  color: var(--on-tint);
+}
+
+.card__cost {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 16cqw;
+  height: 16cqw;
+  border-radius: 50%;
+  background: var(--ring);
+  box-shadow: inset 0 0 0 max(1px, 1.4cqw) var(--ink);
+  color: var(--ink);
+  font: 600 10.5cqw/1 var(--display);
+}
+
+.card__cost[data-changed] {
+  background: #b5f0a8;
+}
+
+.card__name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font: 600 max(8px, 8.2cqw) / 1.05 var(--display);
+}
+
+/* Placeholder art: the initial over speed lines. */
+.card__art {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  background: repeating-linear-gradient(168deg, var(--tint) 0 7cqw, var(--tint-dark) 7cqw 9cqw, var(--tint) 9cqw 12cqw);
+  color: var(--on-tint);
+}
+
+.card__art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card__monogram {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: italic 800 min(58cqw, 90px) / 1 var(--display);
+}
+
+.card__symbol {
+  position: absolute;
+  right: 3cqw;
+  bottom: 1cqw;
+  font-size: max(8px, 9cqw);
+}
+
+.card__type {
+  overflow: hidden;
+  padding: 0.8cqw 3cqw;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.card__text {
+  display: grid;
+  align-content: start;
+  gap: 1.5cqw;
+  min-height: 40cqw;
+  padding: 2.5cqw 3.5cqw;
+}
+
+.card__stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4cqw 1cqw;
+  font: 600 max(11px, 12cqw) / 1.1 var(--display);
+}
+
+.card__stats small {
+  font: 600 max(8px, 6cqw) / 1 var(--body);
+}
+
+.card__speed[data-changed] {
+  padding: 0 0.25em;
+  border-radius: 0.2em;
+  background: #b5f0a8;
+}
+
+@container (max-width: 128px) {
+  .card__text {
+    display: none;
+  }
+}
+
+@container (max-width: 90px) {
+  .card__type,
+  .card__stats small,
+  .card__symbol {
+    display: none;
+  }
+
+  .card__header {
+    gap: 1px;
+    padding: 1px 2px;
+  }
+
+  .card__cost {
+    width: 15px;
+    height: 15px;
+    font-size: 10px;
+  }
+
+  .card__name {
+    display: block;
+    font-size: 9px;
+    white-space: nowrap;
+  }
+}
+
+.card-back {
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: radial-gradient(circle, transparent 0 22%, var(--ring) 23% 42%, transparent 43%), var(--ink);
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px;
+}
+
+.card-grid li {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  font-weight: 700;
+}
+
+.card-grid .card-frame {
+  width: 100%;
+}
+
+.card-frame--button:disabled {
+  opacity: 0.45;
+}
+
+.card-frame--button:not(:disabled):hover {
+  translate: 0 -4px;
+}
+
+.card-frame--button:not(:disabled) .card {
+  box-shadow: 0 0 0 4px var(--ring);
+}

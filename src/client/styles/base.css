@@ -1,0 +1,260 @@
+:root {
+  --ink: #1b1f3b;
+  --cream: #fff6df;
+  --cream-dark: #f0dfb4;
+  --sky: #6cc6ee;
+  --turf: #2e8b50;
+  --turf-dark: #226c3d;
+  --soil: #9a5a2a;
+  --soil-dark: #7f471f;
+  --ring: #f7bd14;
+  --danger: #c4202f;
+  --muted: #5b5a63;
+
+  --display: 'Kanit', 'Arial Black', sans-serif;
+  --body: 'Barlow Semi Condensed', 'Arial Narrow', sans-serif;
+  /* The checkered soil pattern used under the hand and on the home screen. */
+  --checker: repeating-conic-gradient(var(--soil) 0 25%, var(--soil-dark) 0 50%);
+
+  color: var(--ink);
+  font: 400 16px/1.35 var(--body);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--turf);
+  overscroll-behavior: none;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+fieldset {
+  border: 0;
+}
+
+h2,
+h3,
+legend {
+  font: 600 1.05rem/1.2 var(--display);
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px #fff;
+}
+
+.button {
+  min-height: 40px;
+  padding: 6px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: #fff;
+  font-weight: 700;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--cream-dark);
+}
+
+.button--primary {
+  background: var(--ring);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.button--primary:hover:not(:disabled) {
+  background: #ffd24d;
+}
+
+.button--primary:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+
+.button--danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+.button--danger:hover:not(:disabled) {
+  background: #a01824;
+}
+
+.button--quiet {
+  border-color: transparent;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.button:disabled {
+  border-color: #8d8a86;
+  background: #ddd8cc;
+  color: #55524e;
+  box-shadow: none;
+}
+
+.hint {
+  color: var(--muted);
+}
+
+.tag {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tag--turn {
+  background: var(--ring);
+  color: var(--ink);
+}
+
+.icon {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.notice,
+.offline-banner {
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 24px);
+  padding: 8px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: #fff;
+  font-weight: 600;
+}
+
+.notice {
+  bottom: 16px;
+}
+
+.offline-banner {
+  top: 12px;
+  background: var(--ring);
+}
+
+.emerald {
+  --gem: #888;
+  --gem-ink: #fff;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.35em;
+  height: 1.35em;
+  background: linear-gradient(150deg, #ffffff99 0 28%, transparent 28%), linear-gradient(330deg, #00000038 0 26%, transparent 26%), var(--gem);
+  clip-path: polygon(25% 0, 75% 0, 100% 35%, 50% 100%, 0 35%);
+  color: var(--gem-ink);
+  font: 600 0.8em/1 var(--display);
+  padding-bottom: 0.3em;
+}
+
+.emerald--large {
+  width: 96px;
+  height: 96px;
+  font-size: 40px;
+  padding-bottom: 14px;
+}
+
+.emerald--red {
+  --gem: #d3212f;
+}
+.emerald--green {
+  --gem: #14833f;
+}
+.emerald--blue {
+  --gem: #1d50cf;
+}
+.emerald--cyan {
+  --gem: #38cfe0;
+  --gem-ink: var(--ink);
+}
+.emerald--magenta {
+  --gem: #c22a9e;
+}
+.emerald--yellow {
+  --gem: #f2c71b;
+  --gem-ink: var(--ink);
+}
+.emerald--white {
+  --gem: #e8ecf3;
+  --gem-ink: var(--ink);
+}
+
+@media (max-height: 500px) {
+  :root {
+    font-size: 14px;
+  }
+
+  .button {
+    min-height: 34px;
+    padding: 3px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
