@@ -52,6 +52,7 @@ Confirmed by the owner. Do not reinterpret them.
 - Swap can move an opponent's Equipment between that opponent's heroes. A used Extreme Gear stays used.
 
 **Cards**
+- Copy removes a Rage bonus for good: it does not come back when Copy ends.
 - Dash turns the attack into 2 hits, each with its own damage and emerald.
 - Spring Jump and Cloak together are both spent on the same attack. A negated attack also spends Spring Jump.
 - A card taken from the deck by its type or color is revealed to everyone, whether or not the text says "search". Other cards looked at stay private: Chuck's go to the bottom in the same order.
@@ -61,6 +62,7 @@ Confirmed by the owner. Do not reinterpret them.
 - A Move played with the Green Emerald needs a legal target. Once the Move is chosen, its targets must be chosen.
 - A player can back out of an emerald while choosing its target.
 - The Blue Emerald with an empty deck eliminates nobody. The cards it reveals are shown to everyone.
+- With a short deck, the Blue Emerald keeps as many cards as it can: the player cannot choose to keep fewer.
 - When an attacker concedes, the remaining hits are cancelled, but the defender still decides on an emerald already revealed.
 
 **Rooms**

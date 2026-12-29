@@ -79,7 +79,7 @@ Cada golpe causa 1 de dano na ME. Se o dano não chegou a 8, o **defensor** reve
 |---|---|
 | Red | Descarte uma carta do campo. |
 | Green | Jogue um Move da sua pilha de descarte sem pagar. Não conta no limite por turno. |
-| Blue | No seu próximo turno, em vez de comprar 1, revele 1 + 2N cartas, coloque 1 + N na mão e descarte as outras N. N é o número de efeitos Blue pendentes: cada resolução, inclusive a repetida pela White, soma 1. Se o deck tiver menos cartas, revele as que restam e fique com até 1 + N. |
+| Blue | No seu próximo turno, em vez de comprar 1, revele 1 + 2N cartas, coloque 1 + N na mão e descarte as outras N. N é o número de efeitos Blue pendentes: cada resolução, inclusive a repetida pela White, soma 1. Se o deck tiver menos cartas, revele as que restam e fique com o máximo possível, até 1 + N. |
 | Cyan | No seu próximo turno, depois de aplicar o mínimo de 3 anéis, ganhe 2 anéis. Efeitos pendentes se somam. |
 | Magenta | Vire um herói de um oponente. Na próxima vez em que ele desviraria, no início do turno ou por efeito de carta, ele continua virado e a restrição acaba. Você não recebe anéis. |
 | Yellow | Devolva uma carta do campo para a mão do dono. |
