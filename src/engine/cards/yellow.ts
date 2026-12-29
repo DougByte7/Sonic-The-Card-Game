@@ -17,14 +17,14 @@ export const YELLOW_CARDS = [
         id: 'fly',
         name: 'Fly',
         cost: 1,
-        text: 'Return this card to your hand.',
+        text: 'Return this card to your hand. Once per turn.',
         effects: [{ kind: 'returnToHand', cards: 'source' }],
       },
       {
         id: 'spin',
         name: 'Spin',
         cost: 1,
-        text: '+10 Speed.',
+        text: '+10 Speed. Once per turn.',
         effects: [{ kind: 'addSpeed', cards: 'source', amount: 10 }],
       },
     ],
@@ -82,7 +82,7 @@ export const YELLOW_CARDS = [
         id: 'cheese',
         name: 'Cheese',
         cost: 2,
-        text: 'Untap another of your heroes.',
+        text: 'Untap another of your heroes. Once per turn.',
         targets: [
           {
             from: 'field',
@@ -109,7 +109,7 @@ export const YELLOW_CARDS = [
         id: 'swap',
         name: 'Swap',
         cost: 1,
-        text: 'Move an Equipment to another hero with the same controller that can legally hold it. Its "Play:" ability does not trigger again.',
+        text: 'Move an Equipment to another hero with the same controller that can legally hold it. Its "Play:" ability does not trigger again. Once per turn.',
         targets: [
           { from: 'field', filter: { type: 'equipment', movable: true }, prompt: 'Choose an Equipment to move' },
           { from: 'newHost', prompt: 'Choose the hero that will hold it' },
