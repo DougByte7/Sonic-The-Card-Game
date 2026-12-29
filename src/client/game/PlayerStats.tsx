@@ -47,7 +47,10 @@ export function PlayerStats({ player }: { player: PlayerView }) {
         ))}
       </span>
       {player.nextAttackUnblockable && <span className="tag">Next attack unblockable</span>}
-      {player.improvedDraw && <span className="tag">Blue draw next turn</span>}
+      {player.improvedDraws > 0 && (
+        <span className="tag">Blue draw next turn{player.improvedDraws > 1 && ` ×${player.improvedDraws}`}</span>
+      )}
+      {player.pendingRings > 0 && <span className="tag">+{player.pendingRings} rings next turn</span>}
     </div>
   );
 }

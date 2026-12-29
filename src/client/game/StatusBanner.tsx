@@ -100,7 +100,7 @@ function describeStatus(view: GameView, names: Names): { title: string; detail: 
     return { title, detail: isYours ? `The game waits for you to ${task}.` : `Waiting for ${names.object(decision.player)} to ${task}.`, isYours };
   }
   if (turn.player === viewer) {
-    return { title, detail: `Play cards, use abilities or attack. You have ${plural(players[viewer]?.rings ?? 0, 'ring')}.`, isYours: true };
+    return { title, detail: `Play cards, use abilities, tap heroes for rings or attack. You have ${plural(players[viewer]?.rings ?? 0, 'ring')}.`, isYours: true };
   }
   const watching = players[viewer]?.eliminated ? 'You are eliminated and watching. ' : '';
   return { title, detail: `${watching}Waiting for ${names.object(turn.player)} to act.`, isYours: false };

@@ -4,7 +4,7 @@ import { EMERALDS, type EmeraldColor } from './emeralds';
 import { cardRef } from './events';
 import { allFieldCards, defOf, fieldStatus, getCard, getPlayer, heroSpeed, matchesFieldFilter } from './queries';
 import type { AbilityTask, CardId, FieldStatus, PlayerId } from './state';
-import { changeRings, drawCards, leaveField, returnFromDiscard, shuffleDeck, type Context } from './zones';
+import { drawCards, leaveField, returnFromDiscard, shuffleDeck, type Context } from './zones';
 
 /**
  * Carries out one effect primitive. Effects that need a choice set `state.decision`; the rest of
@@ -17,8 +17,9 @@ export function executeEffect(ctx: Context, ability: AbilityTask, effect: Effect
   switch (effect.kind) {
     case 'draw':
       return drawCards(ctx, player.id, effect.count);
-    case 'gainRings':
-      return changeRings(ctx, player.id, effect.amount);
+    case 'gainRingsNextTurn':
+      player.pendingRings += effect.amount;
+      return;
     case 'discardFromField':
       return selectCards(ctx, ability, effect.cards).forEach((id) => leaveField(ctx, id, 'discard'));
     case 'returnToHand':
@@ -27,15 +28,20 @@ export function executeEffect(ctx: Context, ability: AbilityTask, effect: Effect
       return selectCards(ctx, ability, effect.cards).forEach((id) => setTapped(ctx, id, true));
     case 'untap':
       return selectCards(ctx, ability, effect.cards).forEach((id) => setTapped(ctx, id, false));
+    case 'preventNextUntap':
+      return selectCards(ctx, ability, effect.cards).forEach((id) => {
+        const status = fieldStatus(state, id);
+        if (status) status.staysTapped = true;
+      });
     case 'addSpeed':
       return selectCards(ctx, ability, effect.cards).forEach((id) =>
-        changeSpeed(ctx, id, (status) => (status.speedBonus += effect.amount)),
+        changeSpeed(ctx, id, (status) => (status[effect.until ? 'lastingSpeedBonus' : 'speedBonus'] += effect.amount)),
       );
     case 'copySpeed': {
       const [target] = selectCards(ctx, ability, 'targets');
       if (!ability.source || !target) return;
       const speed = heroSpeed(state, target);
-      return changeSpeed(ctx, ability.source, (status) => Object.assign(status, { copiedSpeed: speed, speedBonus: 0 }));
+      return changeSpeed(ctx, ability.source, (status) => Object.assign(status, { copiedSpeed: speed, speedBonus: 0, lastingSpeedBonus: 0 }));
     }
     case 'addAttack':
       return withSource(ctx, ability, (status) => (status.extraAttacks += 1));
@@ -46,8 +52,13 @@ export function executeEffect(ctx: Context, ability: AbilityTask, effect: Effect
       else withSource(ctx, ability, (status) => (status.nextAttackUnblockable = true));
       return;
     case 'improveNextTurnDraw':
-      player.improvedDraw = true;
+      player.improvedDraws += 1;
       return;
+    case 'reduceCosts': {
+      const { match, amount, minimum } = effect;
+      player.costReductions.push({ match, amount, minimum });
+      return;
+    }
     case 'shuffleHandIntoDeck':
       player.deck.push(...player.hand.splice(0));
       return shuffleDeck(ctx, player.id);
@@ -165,9 +176,15 @@ function returnToHand(ctx: Context, id: CardId): void {
   else returnFromDiscard(ctx, id);
 }
 
+/** Taps or untaps a card. A card that must stay tapped uses that up instead of untapping. */
 export function setTapped(ctx: Context, id: CardId, tapped: boolean): void {
   const card = getCard(ctx.state, id);
   if (!card.status || card.status.tapped === tapped) return;
+  if (!tapped && card.status.staysTapped) {
+    card.status.staysTapped = false;
+    ctx.events.push({ type: 'untapPrevented', card: cardRef(card) });
+    return;
+  }
   card.status.tapped = tapped;
   ctx.events.push({ type: tapped ? 'cardTapped' : 'cardUntapped', card: cardRef(card) });
 }

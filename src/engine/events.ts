@@ -7,6 +7,7 @@ export interface CardRef {
   id: CardId;
   def: DefId;
   owner: PlayerId;
+  copy: number;
 }
 
 export type GameEvent =
@@ -30,11 +31,13 @@ export type GameEvent =
       free: boolean;
     }
   | { type: 'actionUsed'; player: PlayerId; card: CardRef; action: string; targets: CardRef[]; ringsPaid: number }
+  | { type: 'heroTappedForRings'; player: PlayerId; card: CardRef }
   | { type: 'ringsGained'; player: PlayerId; amount: number }
   | { type: 'cardDiscarded'; card: CardRef; from: 'hand' | 'field' | 'deck' }
   | { type: 'cardReturned'; card: CardRef; from: 'field' | 'discard' }
   | { type: 'cardTapped'; card: CardRef }
   | { type: 'cardUntapped'; card: CardRef }
+  | { type: 'untapPrevented'; card: CardRef }
   | { type: 'speedChanged'; card: CardRef; speed: number }
   | { type: 'equipmentMoved'; card: CardRef; host: CardRef }
   | { type: 'attackDeclared'; player: PlayerId; defender: PlayerId; attacker: CardRef; speed: number; unblockable: boolean }
@@ -59,8 +62,8 @@ export type GameEvent =
 
 export type BlockOutcome = 'ringsGained' | 'blockerDiscarded' | 'attackerDiscarded';
 
-export function cardRef({ id, def, owner }: CardInstance): CardRef {
-  return { id, def, owner };
+export function cardRef({ id, def, owner, copy }: CardInstance): CardRef {
+  return { id, def, owner, copy };
 }
 
 /** Removes what `viewer` is not allowed to know from an event. */

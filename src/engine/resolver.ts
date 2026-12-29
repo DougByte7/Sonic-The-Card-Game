@@ -115,7 +115,7 @@ export function answerChoice(ctx: Context, choice: ChoiceDecision, chosen: strin
       if (first) discardFrom(ctx, 'hand', first);
       return;
     case 'improvedDraw':
-      if (first) discardFrom(ctx, 'deck', first);
+      chosen.forEach((id) => discardFrom(ctx, 'deck', id));
       player.hand.push(...player.deck.splice(0, choice.shown.length - chosen.length));
       return;
   }

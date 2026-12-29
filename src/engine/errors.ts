@@ -25,6 +25,7 @@ export type RuleIssueCode =
   | 'invalid-discard'
   | 'already-used'
   | 'cannot-attack'
+  | 'cannot-tap'
   | 'invalid-defense';
 
 export function issue(code: RuleIssueCode, message: string): RuleIssue {

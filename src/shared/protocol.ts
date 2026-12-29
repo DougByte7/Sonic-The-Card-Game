@@ -22,6 +22,7 @@ const commandSchema: z.ZodType<Command> = z.discriminatedUnion('type', [
     skipAbility: z.boolean().optional(),
   }),
   z.object({ type: z.literal('useAction'), card: id, action: id, targets }),
+  z.object({ type: z.literal('tapForRings'), card: id }),
   z.object({ type: z.literal('attack'), attacker: id, defender: id }),
   z.object({
     type: z.literal('defend'),

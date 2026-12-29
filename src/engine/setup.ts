@@ -34,9 +34,10 @@ export function createGame({ seed, players }: GameConfig): { state: GameState; e
 
   for (const { id, deck } of players) {
     const player = getPlayer(state, id);
-    player.deck = deckList(deck).map((def, index) => {
+    player.deck = deckList(deck).map((def, index, defs) => {
       const cardId = `${id}:${index}`;
-      state.cards[cardId] = { id: cardId, def, owner: id, status: null };
+      const copy = defs.slice(0, index + 1).filter((other) => other === def).length;
+      state.cards[cardId] = { id: cardId, def, owner: id, copy, status: null };
       return cardId;
     });
     shuffle(player.deck, rng);
@@ -62,7 +63,9 @@ function newPlayer(id: PlayerId, deckId: DeckId): PlayerState {
     handKept: false,
     turnsCompleted: 0,
     nextAttackUnblockable: false,
-    improvedDraw: false,
+    improvedDraws: 0,
+    pendingRings: 0,
+    costReductions: [],
     eliminated: null,
   };
 }

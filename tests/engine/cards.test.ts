@@ -20,7 +20,7 @@ describe('blue cards', () => {
     const game = scenario({ field: ['sonic'] }, { rings: 0, emeralds: ['cyan', 'red'] }).use('sonic', 'dash').hitB();
     expect(game.player('B').damage).toBe(1);
     game.resolveEmerald();
-    expect(game.player('B')).toMatchObject({ rings: 2, damage: 2, emeraldDiscard: ['cyan'] });
+    expect(game.player('B')).toMatchObject({ rings: 0, damage: 2, emeraldDiscard: ['cyan'] });
     expect(game.state.decision).toMatchObject({ kind: 'emerald', emerald: 'red' });
     game.resolveEmerald().choose('B', 'A.sonic');
     expect(game.player('A').field).toEqual([]);
@@ -44,7 +44,7 @@ describe('blue cards', () => {
     expect(viewFor(game.state, 'B').decision).toMatchObject({ purpose: 'takeFromTop', choice: null });
     game.choose('A', 'A.shield');
     expect(game.events.map((event) => redactEvent(event, 'B'))).toEqual([
-      { type: 'cardTaken', player: 'A', from: 'top', card: { id: 'A.shield', def: 'shield', owner: 'A' } },
+      { type: 'cardTaken', player: 'A', from: 'top', card: { id: 'A.shield', def: 'shield', owner: 'A', copy: 1 } },
     ]);
   });
 
@@ -217,6 +217,30 @@ describe('red cards', () => {
     expect(['A.marine', 'A.sonic', 'B.marine', 'A.shade'].map((id) => game.speed(id))).toEqual([32, 40, 22, 18]);
   });
 
+  it("Rage: lasts through the opponents' turns, counts when blocking, and expires as your next turn starts", () => {
+    const game = scenario({ hand: ['rage'], field: ['marine'] }, { field: ['sonic'] }, {}).play('rage').tapForRings('marine').endTurn();
+    expect(game.speed('A.marine')).toBe(32);
+    game.do('B', { type: 'attack', attacker: 'B.sonic', defender: 'A' }).block('marine', 'A');
+    expect(game.player('B').discard).toEqual(['B.sonic']);
+    game.endTurn('B');
+    expect(game.speed('A.marine')).toBe(32);
+    game.endTurn('C');
+    expect(game.speed('A.marine')).toBe(22);
+  });
+
+  it("Rage: played on an opponent's turn with the Green Emerald, lasts until your next turn starts", () => {
+    const game = scenario({ field: ['sonic'] }, { emeralds: ['green'], discard: ['rage'], field: ['marine'] });
+    game.hitB().resolveEmerald().choose('B', 'B.rage');
+    expect(game.speed('B.marine')).toBe(32);
+    expect(game.endTurn().speed('B.marine')).toBe(22);
+  });
+
+  it('Rage: is replaced by Copy like any earlier bonus', () => {
+    const game = scenario({ hand: ['rage'], field: ['metal-sonic'] }, { field: ['marine'] }).play('rage');
+    expect(game.use('metal-sonic', 'copy', ['B.marine']).speed('A.metal-sonic')).toBe(22);
+    expect(game.endTurn().speed('A.metal-sonic')).toBe(28);
+  });
+
   it('Demolish: discards an Equipment', () => {
     const game = scenario({ hand: ['demolish'] }, { field: [{ hero: 'sonic', equipment: 'shield' }] });
     expect(game.rejects('A', { type: 'playCard', card: 'A.demolish', targets: [['B.sonic']] })).toBe('invalid-target');
@@ -240,10 +264,29 @@ describe('yellow cards', () => {
     expect([cost('dojo', 0), cost('dojo', 1), cost('dojo', 2), cost('toolbox', 1), cost('ray', 1)]).toEqual([2, 1, 1, 1, 3]);
   });
 
-  it('Tails: Fly returns him to hand and Spin adds 10 Speed', () => {
-    const game = scenario({ field: ['tails'] }, {}).use('tails', 'spin');
-    expect(game.speed('A.tails')).toBe(35);
-    expect(game.use('tails', 'fly').player('A')).toMatchObject({ hand: ['A.tails'], field: [], rings: 8 });
+  it('Tails: Spin adds 10 Speed', () => {
+    expect(scenario({ field: ['tails'] }, {}).use('tails', 'spin').speed('A.tails')).toBe(35);
+  });
+
+  it('Tails: Fly makes Tornado Rescue free and Tornado Strike cost 2, until end of turn', () => {
+    const game = scenario({ hand: ['tornado-rescue', 'tornado-strike', 'copter-gust'], field: ['tails'] }, {});
+    const costs = () => viewFor(game.state, 'A').options.plays.map(({ cost }) => cost);
+    expect(costs()).toEqual([2, 5, 3]);
+    game.use('tails', 'fly');
+    expect(costs()).toEqual([0, 2, 3]);
+    expect(game.rejects('A', { type: 'useAction', card: 'A.tails', action: 'fly' })).toBe('already-used');
+    game.play('tornado-rescue', { targets: [['A.tails']] });
+    expect(game.player('A').rings).toBe(9);
+    expect(game.rejects('A', { type: 'playCard', card: 'A.tornado-strike' })).toBe('move-limit');
+    game.endTurn();
+    expect(costs().slice(0, 2)).toEqual([5, 3]);
+  });
+
+  it('Tails: Fly applies to Tornado Strike before the alternative cost', () => {
+    const game = scenario({ rings: 1, hand: ['tornado-strike', 'ray', 'charmy'], field: ['tails'] }, {}).use('tails', 'fly');
+    const strike = { type: 'playCard', card: 'A.tornado-strike' } as const;
+    expect(game.rejects('A', { ...strike, discount: 'A.ray' })).toBe('invalid-discount');
+    expect(game.do('A', { ...strike, discount: 'A.charmy' }).player('A')).toMatchObject({ rings: 0, hand: ['A.ray', 'A.tails'], field: [] });
   });
 
   it('Ray: may return an Item from the discard pile when played', () => {
@@ -308,10 +351,11 @@ describe('yellow cards', () => {
     expect(game.player('A').rings).toBe(7);
   });
 
-  it('Tornado Strike: returns all heroes with 20 current Speed or less', () => {
-    const game = scenario({ hand: ['tornado-strike'], field: ['cream', 'tails'] }, { field: ['charmy', 'marine'] }).play('tornado-strike');
-    expect(game.player('A')).toMatchObject({ hand: ['A.cream'], field: ['A.tails'] });
-    expect(game.player('B')).toMatchObject({ hand: ['B.charmy'], field: ['B.marine'] });
+  it('Tornado Strike: returns all heroes with 25 current Speed or more', () => {
+    const game = scenario({ hand: ['tornado-strike'], field: ['tails', 'honey', 'marine'] }, { field: ['sonic', 'charmy'] });
+    game.use('marine', 'sail').play('tornado-strike');
+    expect(game.player('A')).toMatchObject({ hand: ['A.tails', 'A.marine'], field: ['A.honey'] });
+    expect(game.player('B')).toMatchObject({ hand: ['B.sonic'], field: ['B.charmy'] });
   });
 });
 

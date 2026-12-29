@@ -33,5 +33,6 @@ export function matchesCard(def: CardDef, match: CardMatch): boolean {
   if (match.type === 'item' ? !isItem(def) : match.type && def.type !== match.type) return false;
   if (match.color && def.color !== match.color) return false;
   if (match.archetype && (def.type !== 'hero' || def.archetype !== match.archetype)) return false;
+  if (match.nameIncludes && !def.name.includes(match.nameIncludes)) return false;
   return true;
 }

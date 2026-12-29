@@ -12,7 +12,8 @@ import {
   type RuleIssue,
 } from '../../engine';
 import { CardFace } from '../cards/CardFace';
-import { cardName, COLOR_SYMBOLS, shortName, typeLine } from '../cards/cardText';
+import { cardName, COLOR_SYMBOLS, copyName, typeLine } from '../cards/cardText';
+import { plural } from './names';
 import { useTable } from './TableContext';
 
 interface InspectorProps {
@@ -41,11 +42,14 @@ export function Inspector({ card: id, send, onPlay, onAction }: InspectorProps) 
     .find((other) => other.id === card.id);
   const equipment = view.players[card.owner]?.field.find(({ host }) => host === card.id);
   const playOption = view.options.plays.find((option) => option.card === card.id);
+  const tapOption = view.options.taps.find((option) => option.card === card.id);
   const attackOption = view.options.attacks.find((option) => option.card === card.id);
 
   return (
     <section className="inspector" aria-label="Card details">
-      <h2>{cardName(card.def)}</h2>
+      <h2>
+        {cardName(card.def)} #{card.copy}
+      </h2>
       <p className="inspector__type">
         {COLOR_SYMBOLS[def.color]} {typeLine(def)} · Cost {def.cost}
         {def.type === 'hero' && ` · Drops ${def.drops}`}
@@ -70,17 +74,25 @@ export function Inspector({ card: id, send, onPlay, onAction }: InspectorProps) 
           />
         ))}
 
+      {tapOption && (
+        <Usable
+          label={`Tap for ${plural(tapOption.rings, 'ring')}`}
+          blocked={tapOption.blocked}
+          onUse={() => send({ type: 'tapForRings', card: card.id })}
+        />
+      )}
+
       {def.text && <p>{def.text}</p>}
       <Abilities card={card} actions={cardActions(def)} onAction={onAction} />
       {equipment && (
         <div className="inspector__equipment">
-          <h3>Holding {shortName(equipment.def)}</h3>
+          <h3>Holding {copyName(equipment)}</h3>
           <p>{cardDef(equipment.def).text}</p>
           <Abilities card={equipment} actions={cardActions(cardDef(equipment.def))} onAction={onAction} />
         </div>
       )}
       <div className="card-frame inspector__card">
-        <CardFace id={card.def} speed={onField?.speed} cost={playOption?.cost} />
+        <CardFace id={card.def} copy={card.copy} speed={onField?.speed} cost={playOption?.cost} />
       </div>
     </section>
   );
@@ -89,6 +101,7 @@ export function Inspector({ card: id, send, onPlay, onAction }: InspectorProps) 
 function HeroStatus({ hero, printedSpeed }: { hero: FieldCardView; printedSpeed: number }) {
   const notes = [
     hero.tapped ? 'Tapped' : 'Untapped',
+    hero.staysTapped && 'Stays tapped the next time it would untap',
     hero.extraHits > 0 && `Deals ${hero.extraHits + 1} hits`,
     hero.nextAttackUnblockable && 'Next attack cannot be blocked',
   ].filter(Boolean);

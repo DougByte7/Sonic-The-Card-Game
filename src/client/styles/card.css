@@ -106,6 +106,18 @@
   font: italic 800 min(58cqw, 90px) / 1 var(--display);
 }
 
+/* On the left, which stays visible when cards overlap. */
+.card__copy {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0.15em 0.4em;
+  border-bottom-right-radius: 0.4em;
+  background: var(--ink);
+  color: #fff;
+  font: 600 max(9px, 8cqw) / 1.1 var(--display);
+}
+
 .card__symbol {
   position: absolute;
   right: 3cqw;
@@ -189,6 +201,7 @@
 .card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  align-items: start;
   gap: 14px;
 }
 
@@ -213,4 +226,8 @@
 
 .card-frame--button:not(:disabled) .card {
   box-shadow: 0 0 0 4px var(--ring);
+}
+
+.card-frame--button[aria-pressed='true']:not(:disabled) .card {
+  box-shadow: 0 0 0 6px var(--ink);
 }

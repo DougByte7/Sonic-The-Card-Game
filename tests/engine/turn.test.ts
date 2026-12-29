@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { viewFor } from '../../src/engine';
 import { scenario } from './scenario';
 
 describe('turn structure', () => {
@@ -83,6 +84,12 @@ describe('costs', () => {
     expect(game.rejects('A', { type: 'playCard', card: played, discount: discarded, targets, skipAbility: true })).toBe('invalid-discount');
   });
 
+  it('accepts only heroes from hand, not from the field', () => {
+    const game = scenario({ hand: ['sonic'], field: ['marine'] }, {});
+    expect(viewFor(game.state, 'A').options.plays[0]).toMatchObject({ discounts: [] });
+    expect(game.rejects('A', { type: 'playCard', card: 'A.sonic', discount: 'A.marine' })).toBe('invalid-discount');
+  });
+
   it('compares the discount with the final cost, after reductions', () => {
     const game = scenario({ hand: ['extreme-gear', 'ray', 'charmy'], field: ['tails'] }, {});
     const command = { type: 'playCard' as const, card: 'A.extreme-gear', targets: [['A.tails']] };
@@ -102,6 +109,48 @@ describe('costs', () => {
   });
 });
 
+describe('tapping a hero for rings', () => {
+  it('gives its Drops, and the hero can then neither attack nor be tapped again', () => {
+    const game = scenario({ rings: 1, field: ['tails', 'marine'] }, {}).tapForRings('tails');
+    expect(game.player('A').rings).toBe(4);
+    expect(game.tapped('A.tails')).toBe(true);
+    expect(game.rejects('A', { type: 'tapForRings', card: 'A.tails' })).toBe('cannot-tap');
+    expect(game.rejects('A', { type: 'attack', attacker: 'A.tails', defender: 'B' })).toBe('cannot-attack');
+    expect(game.tapForRings('marine').player('A').rings).toBe(5);
+  });
+
+  it('stops at 10 rings', () => {
+    const game = scenario({ rings: 9, field: ['tails'] }, {});
+    expect(viewFor(game.state, 'A').options.taps).toEqual([{ card: 'A.tails', blocked: null, rings: 1 }]);
+    expect(game.tapForRings('tails').player('A').rings).toBe(10);
+  });
+
+  it('is only possible during your main phase', () => {
+    const game = scenario({ field: ['sonic', 'marine'] }, { field: ['tails'] });
+    expect(game.rejects('B', { type: 'tapForRings', card: 'B.tails' })).toBe('not-your-turn');
+    game.attack('sonic');
+    expect(game.rejects('A', { type: 'tapForRings', card: 'A.marine' })).toBe('waiting-for-decision');
+    expect(game.rejects('B', { type: 'tapForRings', card: 'B.tails' })).toBe('not-your-turn');
+  });
+
+  it('works only with your own heroes on the field', () => {
+    const game = scenario({ hand: ['marine'], field: [{ hero: 'sonic', equipment: 'shield' }] }, { field: ['tails'] });
+    const tap = (card: string) => game.rejects('A', { type: 'tapForRings', card });
+    expect(['A.marine', 'A.shield', 'B.tails'].map(tap)).toEqual(Array(3).fill('unknown-card'));
+  });
+
+  it('leaves the hero able to block only as a tapped hero', () => {
+    const game = scenario({ field: ['marine'] }, { field: ['sonic'] }).tapForRings('marine').endTurn();
+    game.do('B', { type: 'attack', attacker: 'B.sonic', defender: 'A' }).block('marine', 'A');
+    expect(game.player('A').discard).toEqual(['A.marine']);
+  });
+
+  it('can be repeated after untapping in the same turn', () => {
+    const game = scenario({ rings: 1, hand: ['hot-dog'], field: ['tails'] }, {}).tapForRings('tails');
+    expect(game.play('hot-dog', { targets: [['A.tails']] }).tapForRings('tails').player('A').rings).toBe(6);
+  });
+});
+
 describe('equipment', () => {
   it('allows one per hero, on your own heroes only', () => {
     const game = scenario({ hand: ['shield'], field: [{ hero: 'sonic', equipment: 'power-ring' }] }, { field: ['marine'] });
@@ -112,8 +161,9 @@ describe('equipment', () => {
   });
 
   it('goes to the discard pile when its hero leaves the field', () => {
-    const game = scenario({ field: [{ hero: 'tails', equipment: 'extreme-gear' }] }, {}).use('tails', 'fly');
-    expect(game.player('A')).toMatchObject({ hand: ['A.tails'], discard: ['A.extreme-gear'], field: [] });
+    const game = scenario({ hand: ['tornado-rescue'], field: [{ hero: 'tails', equipment: 'extreme-gear' }], deck: ['ray'] }, {});
+    game.play('tornado-rescue', { targets: [['A.tails']] });
+    expect(game.player('A')).toMatchObject({ hand: ['A.tails', 'A.ray'], discard: ['A.extreme-gear', 'A.tornado-rescue'], field: [] });
   });
 });
 
@@ -132,7 +182,8 @@ describe('hero actions', () => {
   });
 
   it('are available again to a hero that left and came back', () => {
-    const game = scenario({ field: ['tails'] }, {}).use('tails', 'spin').use('tails', 'fly').play('tails').use('tails', 'spin');
+    const game = scenario({ hand: ['tornado-rescue'], field: ['tails'] }, {}).use('tails', 'spin');
+    game.play('tornado-rescue', { targets: [['A.tails']] }).play('tails').use('tails', 'spin');
     expect(game.speed('A.tails')).toBe(35);
   });
 });
@@ -173,7 +224,7 @@ describe('elimination', () => {
     const game = scenario({ field: ['sonic'] }, { rings: 0 }, {}).use('sonic', 'dash').hitB().do('A', { type: 'concede' });
     expect(game.state.decision).toMatchObject({ kind: 'emerald', player: 'B' });
     game.resolveEmerald();
-    expect(game.player('B')).toMatchObject({ rings: 3, damage: 1 });
+    expect(game.player('B')).toMatchObject({ rings: 5, damage: 1 });
     expect(game.state.turn.player).toBe('B');
   });
 

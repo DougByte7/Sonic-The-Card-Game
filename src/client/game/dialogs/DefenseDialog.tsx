@@ -1,6 +1,6 @@
 import { RULES, type Command, type DecisionView, type Defense, type DefenseOptions } from '../../../engine';
 import { CardFace } from '../../cards/CardFace';
-import { shortName } from '../../cards/cardText';
+import { copyName } from '../../cards/cardText';
 import { Dialog } from '../../ui/Dialog';
 import { plural } from '../names';
 import { useTable } from '../TableContext';
@@ -16,10 +16,10 @@ export function DefenseDialog({ decision, send, onHide }: DefenseDialogProps) {
   const { view, names } = useTable();
   const { attacker, hits, options } = decision;
   const me = view.players[view.viewer];
-  const attackerName = shortName(attacker.def);
+  const attackerName = `${names.possessive(attacker.owner)} ${copyName(attacker)}`;
   const nameOf = (id: string) => {
     const card = me?.field.find((other) => other.id === id);
-    return card ? shortName(card.def) : 'Unknown card';
+    return card ? copyName(card) : 'Unknown card';
   };
   const hostOf = (id: string) => nameOf(me?.field.find((card) => card.id === id)?.host ?? '');
   const defend = (defense: Defense) => send({ type: 'defend', defense });
@@ -31,7 +31,7 @@ export function DefenseDialog({ decision, send, onHide }: DefenseDialogProps) {
       case 'ringsGained':
         return `${name} becomes tapped and ${names.subject(attacker.owner)} gains ${plural(blocker.ringsForAttacker, 'ring')}. No hit.`;
       case 'blockerDiscarded':
-        return `${attackerName} is faster (${options.attackerSpeed} against ${blocker.speed}). ${name}${held ? ` and ${shortName(held.def)} are` : ' is'} discarded. No hit.`;
+        return `${attackerName} is faster (${options.attackerSpeed} against ${blocker.speed}). ${name}${held ? ` and ${copyName(held)} are` : ' is'} discarded. No hit.`;
       case 'attackerDiscarded':
         return `${attackerName} is not faster (${options.attackerSpeed} against ${blocker.speed}). ${attackerName} is discarded. No hit.`;
     }
@@ -50,7 +50,7 @@ export function DefenseDialog({ decision, send, onHide }: DefenseDialogProps) {
       <div className="defense">
         <div className="defense__attacker">
           <div className="card-frame">
-            <CardFace id={attacker.def} speed={options.attackerSpeed} />
+            <CardFace id={attacker.def} copy={attacker.copy} speed={options.attackerSpeed} />
           </div>
           <p>
             <b>

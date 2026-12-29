@@ -7,7 +7,8 @@ import type { Selection } from '../useInteraction';
 
 /** Picks among cards that are not on the table (from a deck or discard pile), or among emeralds. */
 export function PickerDialog({ selection, onHide }: { selection: Selection; onHide: (() => void) | null }) {
-  const { title, prompt, options, shown, skip, cancel } = selection;
+  const { title, prompt, options, shown, min, max, picked, skip, cancel } = selection;
+  const picksSeveral = max > 1;
   const emeralds = options.filter((option): option is EmeraldColor => option in EMERALDS);
 
   return (
@@ -17,6 +18,11 @@ export function PickerDialog({ selection, onHide }: { selection: Selection; onHi
       onClose={cancel ?? undefined}
       footer={
         <>
+          {picksSeveral && (
+            <button type="button" className="button button--primary" disabled={picked.length < Math.max(1, min)} onClick={selection.confirm}>
+              Confirm {picked.length}/{max}
+            </button>
+          )}
           {skip && (
             <button type="button" className="button" onClick={skip.run}>
               {skip.label}
@@ -38,19 +44,22 @@ export function PickerDialog({ selection, onHide }: { selection: Selection; onHi
       <p>{prompt}</p>
       {options.length === 0 && <p className="hint">There is nothing here you can take.</p>}
       <ul className="card-grid">
-        {groupCopies(shown).map(({ card, copies }) => {
+        {(picksSeveral ? shown.map((card) => ({ card, copies: 1 })) : groupCopies(shown)).map(({ card, copies }) => {
           const isOption = options.includes(card.id);
+          const isPicked = picked.includes(card.id);
           return (
             <li key={card.id}>
               <button
                 type="button"
                 className="card-frame card-frame--button"
                 disabled={!isOption}
-                aria-label={`${cardName(card.def)}${isOption ? '' : ', cannot be chosen'}`}
+                aria-label={`${cardName(card.def)}${picksSeveral ? ` #${card.copy}` : ''}${isOption ? '' : ', cannot be chosen'}`}
+                aria-pressed={picksSeveral ? isPicked : undefined}
                 onClick={() => selection.toggle(card.id)}
               >
-                <CardFace id={card.def} />
+                <CardFace id={card.def} copy={picksSeveral ? card.copy : undefined} />
               </button>
+              {isPicked && <span>✓ Chosen</span>}
               {copies > 1 && <span>× {copies}</span>}
             </li>
           );
@@ -69,7 +78,7 @@ export function PickerDialog({ selection, onHide }: { selection: Selection; onHi
   );
 }
 
-/** Copies of a card are interchangeable here, so each card is shown once with its number of copies. */
+/** Copies of a card are interchangeable when picking one, so each card is shown once with its number of copies. */
 function groupCopies(cards: readonly CardRef[]): { card: CardRef; copies: number }[] {
   return cards
     .filter((card, index) => cards.findIndex(({ def }) => def === card.def) === index)

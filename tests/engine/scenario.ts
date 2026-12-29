@@ -41,7 +41,7 @@ export class Scenario {
       const add = (def: DefId): string => {
         const copies = Object.values(state.cards).filter((card) => card.owner === id && card.def === def).length;
         const cardId = copies === 0 ? `${id}.${def}` : `${id}.${def}#${copies + 1}`;
-        state.cards[cardId] = { id: cardId, def, owner: id, status: null };
+        state.cards[cardId] = { id: cardId, def, owner: id, copy: copies + 1, status: null };
         return cardId;
       };
       const addToField = (def: DefId, host: string | null): string => {
@@ -94,6 +94,10 @@ export class Scenario {
 
   use(card: string, action: string, ...targets: string[][]): this {
     return this.do('A', { type: 'useAction', card: `A.${card}`, action, targets });
+  }
+
+  tapForRings(card: string): this {
+    return this.do('A', { type: 'tapForRings', card: `A.${card}` });
   }
 
   attack(attacker: string, defender = 'B'): this {

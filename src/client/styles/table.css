@@ -259,6 +259,10 @@
   color: var(--ink);
 }
 
+.table-card[data-stays-tapped]:not([data-option]) .table-card__badge {
+  outline: 2px solid #ff6be0;
+}
+
 .table-card__ready {
   position: absolute;
   top: -7px;
@@ -305,6 +309,12 @@
   padding-left: 8px;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+.equipment__copy {
+  flex: none;
+  margin-left: auto;
+  padding-left: 3px;
 }
 
 .equipment[data-inspected] {
@@ -420,6 +430,14 @@
   pointer-events: none;
 }
 
+.spotlight__reveal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
 .spotlight__card {
   width: calc(34dvh * 5 / 7);
   flex: none;
@@ -456,6 +474,10 @@
 }
 
 .headline strong::first-letter {
+  text-transform: uppercase;
+}
+
+.headline span::first-letter {
   text-transform: uppercase;
 }
 

@@ -17,8 +17,8 @@ export const YELLOW_CARDS = [
         id: 'fly',
         name: 'Fly',
         cost: 1,
-        text: 'Return this card to your hand. Once per turn.',
-        effects: [{ kind: 'returnToHand', cards: 'source' }],
+        text: 'Until end of turn, your "Tornado" cards cost 3 less rings (minimum 0). Once per turn.',
+        effects: [{ kind: 'reduceCosts', match: { nameIncludes: 'Tornado' }, amount: 3, minimum: 0 }],
       },
       {
         id: 'spin',
@@ -175,7 +175,7 @@ export const YELLOW_CARDS = [
     type: 'move',
     color: 'yellow',
     cost: 5,
-    text: "Return all heroes with 20 Speed or less to their owners' hands.",
-    play: { effects: [{ kind: 'returnToHand', cards: { all: { type: 'hero', maxSpeed: 20 } } }] },
+    text: "Return all heroes with 25 Speed or more to their owners' hands.",
+    play: { effects: [{ kind: 'returnToHand', cards: { all: { type: 'hero', minSpeed: 25 } } }] },
   },
 ] as const satisfies readonly CardDef[];

@@ -1,6 +1,6 @@
 import type { DefId } from './cards';
 import type { DeckId } from './cards/decks';
-import type { Effect, TargetSpec } from './cards/schema';
+import type { CostReduction, Effect, TargetSpec } from './cards/schema';
 import type { EmeraldColor } from './emeralds';
 import type { RngState } from './rng';
 
@@ -23,6 +23,10 @@ export interface FieldStatus {
   tapped: boolean;
   /** For equipment: the hero holding it. */
   host: CardId | null;
+  /** The next time it would untap, it stays tapped instead. */
+  staysTapped: boolean;
+  /** Lasts until the start of its owner's next turn. */
+  lastingSpeedBonus: number;
   /** Everything below lasts until the end of the current turn. */
   copiedSpeed: number | null;
   speedBonus: number;
@@ -37,6 +41,8 @@ export interface CardInstance {
   id: CardId;
   def: DefId;
   owner: PlayerId;
+  /** Tells apart the copies of a card in its owner's deck, starting at 1. */
+  copy: number;
   status: FieldStatus | null;
 }
 
@@ -59,7 +65,12 @@ export interface PlayerState {
   handKept: boolean;
   turnsCompleted: number;
   nextAttackUnblockable: boolean;
-  improvedDraw: boolean;
+  /** Pending Blue Emerald effects, which replace the next turn's draw. */
+  improvedDraws: number;
+  /** Rings to gain at the start of the next turn. */
+  pendingRings: number;
+  /** Last until the end of the current turn. */
+  costReductions: CostReduction[];
   eliminated: EliminationReason | null;
 }
 
@@ -118,7 +129,7 @@ export interface GameState {
 }
 
 export function newFieldStatus(host: CardId | null = null): FieldStatus {
-  return { tapped: false, host, ...newTurnStatus() };
+  return { tapped: false, host, staysTapped: false, lastingSpeedBonus: 0, ...newTurnStatus() };
 }
 
 export function newTurnStatus() {

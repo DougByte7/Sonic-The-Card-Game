@@ -118,8 +118,8 @@ export const RED_CARDS = [
     type: 'move',
     color: 'red',
     cost: 2,
-    text: 'Your heroes on the field gain 10 Speed this turn.',
-    play: { effects: [{ kind: 'addSpeed', cards: { all: { type: 'hero', controller: 'you' } }, amount: 10 }] },
+    text: 'Your heroes on the field gain 10 Speed until the start of your next turn.',
+    play: { effects: [{ kind: 'addSpeed', cards: { all: { type: 'hero', controller: 'you' } }, amount: 10, until: 'yourNextTurn' }] },
   },
   {
     id: 'demolish',

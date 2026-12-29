@@ -67,10 +67,11 @@ export function randomCommand(view: GameView, random: Random): Command | null {
   const actions = options.actions
     .filter(({ blocked }) => !blocked)
     .map((option): Command => ({ type: 'useAction', card: option.card, action: option.action, targets: pickTargets(option.targets, random) }));
+  const taps = options.taps.filter(({ blocked }) => !blocked).map(({ card }): Command => ({ type: 'tapForRings', card }));
   const attacks = options.attacks
     .filter(({ blocked }) => !blocked)
     .map((option): Command => ({ type: 'attack', attacker: option.card, defender: pick(option.defenders, random) }));
 
-  const candidates = [...plays, ...actions, ...attacks];
+  const candidates = [...plays, ...actions, ...taps, ...attacks];
   return candidates.length === 0 || random() < 0.1 ? { type: 'endTurn' } : pick(candidates, random);
 }

@@ -1,4 +1,4 @@
-import type { CardDef, Color, DefId } from '../../engine';
+import type { CardDef, CardRef, Color, DefId } from '../../engine';
 import { cardDef, fullName } from '../../engine';
 
 /** Each color has its own shape, so color is never the only indicator. */
@@ -23,5 +23,11 @@ export function cardName(id: DefId): string {
 
 /** Short name for tight spaces, without the archetype. */
 export function shortName(id: DefId): string {
-  return cardDef(id).name;
+  const { name, shortName: short } = cardDef(id);
+  return short ?? name;
+}
+
+/** Short name with the copy number, which tells apart copies of the same card: "Chuck #2". */
+export function copyName({ def, copy }: Pick<CardRef, 'def' | 'copy'>): string {
+  return `${shortName(def)} #${copy}`;
 }

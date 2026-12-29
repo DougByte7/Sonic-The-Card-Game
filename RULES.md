@@ -32,19 +32,21 @@ Toda carta tem cor, custo e nome.
 ## 4. Turno
 
 1. **Início:** desvire todas as suas cartas. Se você tiver menos de 3 anéis, passa a ter 3. Depois compre 1 carta.
-2. **Fase principal:** em qualquer ordem, jogue cartas, use habilidades e ataque.
+2. **Fase principal:** em qualquer ordem, jogue cartas, use habilidades, vire heróis para ganhar anéis e ataque.
 3. **Fim:** encerre os efeitos que duram "este turno".
 
 ## 5. Custos
 
 - Pague o custo em anéis.
-- **Custo alternativo:** ao jogar uma carta da mão, você pode descartar **um** outro herói, **da mão ou do seu campo**, da mesma cor e com custo menor ou igual ao custo final da carta. O custo dele é abatido e o restante é pago em anéis.
-- Um herói descartado do campo leva o Equipment dele para o descarte.
+- **Virar heróis por anéis:** na sua fase principal, você pode virar qualquer herói seu desvirado para ganhar anéis iguais aos Drops dele, até o máximo de 10. Enquanto estiver virado, ele não pode atacar e só bloqueia como herói virado.
+- **Custo alternativo:** ao jogar uma carta da mão, você pode descartar **um** outro herói **da sua mão**, da mesma cor e com custo menor ou igual ao custo final da carta. O custo dele é abatido e o restante é pago em anéis.
+- Reduções de custo, como a do Fly do Tails, são aplicadas antes do custo alternativo.
 - Cartas brancas não têm custo alternativo, pois não há heróis brancos.
 
 ## 6. Jogando cartas
 
 - Heróis entram desvirados e podem atacar no mesmo turno. Não há limite de heróis em campo.
+- Quando um herói sai do campo, o Equipment dele vai para o descarte.
 - Só **1 carta Move da mão** pode ser jogada por turno.
 - Um Move ou Consumable que precisa de alvo só pode ser jogado se houver um alvo válido.
 - Efeitos "Play" de heróis são opcionais.
@@ -77,9 +79,9 @@ Cada golpe causa 1 de dano na ME. Se o dano não chegou a 8, o **defensor** reve
 |---|---|
 | Red | Descarte uma carta do campo. |
 | Green | Jogue um Move da sua pilha de descarte sem pagar. Não conta no limite por turno. |
-| Blue | No seu próximo turno, em vez de comprar 1, revele 3 cartas, descarte 1 e coloque as outras 2 na mão. |
-| Cyan | No seu próximo turno, depois de aplicar o mínimo de 3 anéis, ganhe 2 anéis. |
-| Magenta | Vire um herói de um oponente. Ele não desvira na próxima vez em que desviraria. Você não recebe anéis. |
+| Blue | No seu próximo turno, em vez de comprar 1, revele 1 + 2N cartas, coloque 1 + N na mão e descarte as outras N. N é o número de efeitos Blue pendentes: cada resolução, inclusive a repetida pela White, soma 1. Se o deck tiver menos cartas, revele as que restam e fique com até 1 + N. |
+| Cyan | No seu próximo turno, depois de aplicar o mínimo de 3 anéis, ganhe 2 anéis. Efeitos pendentes se somam. |
+| Magenta | Vire um herói de um oponente. Na próxima vez em que ele desviraria, no início do turno ou por efeito de carta, ele continua virado e a restrição acaba. Você não recebe anéis. |
 | Yellow | Devolva uma carta do campo para a mão do dono. |
 | White | Resolva uma esmeralda do seu descarte de esmeraldas, exceto a White. |
 

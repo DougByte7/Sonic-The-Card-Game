@@ -1,10 +1,8 @@
 import { cardRef } from './events';
 import { setTapped } from './effects';
-import { getCard, getPlayer, livingPlayers } from './queries';
+import { fieldStatus, getCard, getPlayer, livingPlayers } from './queries';
 import { newTurnStatus, RULES, type PlayerId } from './state';
-import { drawCards, type Context } from './zones';
-
-const IMPROVED_DRAW = 3;
+import { changeRings, drawCards, type Context } from './zones';
 
 export function beginTurn(ctx: Context, playerId: PlayerId): void {
   const { state, events } = ctx;
@@ -12,22 +10,31 @@ export function beginTurn(ctx: Context, playerId: PlayerId): void {
   state.turn = { player: playerId, number: state.turn.number + 1, movesPlayed: 0 };
   events.push({ type: 'turnStarted', player: playerId, turn: state.turn.number });
 
-  player.field.forEach((id) => setTapped(ctx, id, false));
+  for (const id of player.field) {
+    const status = fieldStatus(state, id);
+    if (status) status.lastingSpeedBonus = 0;
+    setTapped(ctx, id, false);
+  }
 
   player.rings = Math.max(player.rings, RULES.turnStartRings);
-  if (player.improvedDraw) improvedDraw(ctx, playerId);
+  changeRings(ctx, playerId, player.pendingRings);
+  player.pendingRings = 0;
+
+  if (player.improvedDraws > 0) improvedDraw(ctx, playerId);
   else drawCards(ctx, playerId, 1);
 }
 
-/** Blue Emerald: reveal 3, discard 1, keep the rest. Nothing is discarded unless 2 are revealed. */
+/** N pending Blue Emerald effects: reveal 1 + 2N, keep 1 + N, discard the rest. A short deck discards fewer. */
 function improvedDraw(ctx: Context, playerId: PlayerId): void {
   const { state, events } = ctx;
   const player = getPlayer(state, playerId);
-  player.improvedDraw = false;
+  const pending = player.improvedDraws;
+  player.improvedDraws = 0;
 
-  const revealed = player.deck.slice(0, IMPROVED_DRAW);
+  const revealed = player.deck.slice(0, 1 + 2 * pending);
+  const discards = Math.max(0, revealed.length - (1 + pending));
   events.push({ type: 'cardsRevealed', player: playerId, cards: revealed.map((id) => cardRef(getCard(state, id))) });
-  if (revealed.length < 2) {
+  if (discards === 0) {
     player.hand.push(...player.deck.splice(0, revealed.length));
     return;
   }
@@ -36,11 +43,11 @@ function improvedDraw(ctx: Context, playerId: PlayerId): void {
     purpose: 'improvedDraw',
     player: playerId,
     label: 'Blue Emerald',
-    prompt: 'Choose 1 revealed card to discard. You keep the rest.',
+    prompt: `Choose ${discards} revealed ${discards === 1 ? 'card' : 'cards'} to discard. You keep the rest.`,
     options: revealed,
     shown: revealed,
-    min: 1,
-    max: 1,
+    min: discards,
+    max: discards,
   };
 }
 
@@ -53,6 +60,8 @@ export function passTurn(ctx: Context): void {
   for (const card of Object.values(state.cards)) {
     if (card.status) Object.assign(card.status, newTurnStatus());
   }
+
+  for (const player of Object.values(state.players)) player.costReductions = [];
 
   beginTurn(ctx, nextLivingPlayer(ctx, current.id));
 }

@@ -5,7 +5,7 @@ import { setTapped, startEmerald } from './effects';
 import { eliminate } from './elimination';
 import { assertAllowed, RuleError, type RuleIssue } from './errors';
 import { cardRef, type GameEvent } from './events';
-import { actionOption, attackOption, defenseOptions, mainPhaseIssue, playOption, playTargetSpecs } from './options';
+import { actionOption, attackOption, defenseOptions, mainPhaseIssue, playOption, playTargetSpecs, tapOption } from './options';
 import { canResolveEmerald, defOf, fieldStatus, getCard, getPlayer, heroSpeed, legalTargets, livingPlayers, type Actor } from './queries';
 import { RULES, type CardId, type Decision, type GameState, type PlayerId } from './state';
 import { beginTurn, passTurn } from './turn';
@@ -27,6 +27,7 @@ export type Command =
       skipAbility?: boolean;
     }
   | { type: 'useAction'; card: CardId; action: string; targets?: string[][] }
+  | { type: 'tapForRings'; card: CardId }
   | { type: 'attack'; attacker: CardId; defender: PlayerId }
   | { type: 'defend'; defense: Defense }
   | { type: 'answerEmerald'; resolve: boolean }
@@ -64,6 +65,8 @@ function execute(ctx: Context, player: PlayerId, command: Command): void {
       return playCard(ctx, player, command);
     case 'useAction':
       return useAction(ctx, player, command);
+    case 'tapForRings':
+      return tapForRings(ctx, player, command.card);
     case 'attack':
       return attack(ctx, player, command);
     case 'defend':
@@ -196,6 +199,19 @@ function useAction(ctx: Context, playerId: PlayerId, command: CommandOf<'useActi
     ringsPaid: action.cost,
   });
   pushAbility(ctx, playerId, cardId, action.name, targets, action.effects);
+}
+
+function tapForRings(ctx: Context, playerId: PlayerId, cardId: CardId): void {
+  const { state, events } = ctx;
+  const { field } = getPlayer(state, playerId);
+  const def = field.includes(cardId) ? defOf(state, cardId) : null;
+  if (def?.type !== 'hero') throw new RuleError('unknown-card', 'You do not control that hero.');
+  assertAllowed(tapOption(state, playerId, cardId).blocked);
+
+  const card = getCard(state, cardId);
+  if (card.status) card.status.tapped = true;
+  events.push({ type: 'heroTappedForRings', player: playerId, card: cardRef(card) });
+  changeRings(ctx, playerId, def.drops);
 }
 
 function pushAbility(

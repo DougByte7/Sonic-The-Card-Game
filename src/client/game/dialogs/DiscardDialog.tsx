@@ -23,7 +23,7 @@ export function DiscardDialog({ player, onClose }: { player: PlayerId; onClose: 
         {discard.toReversed().map((card) => (
           <li key={card.id}>
             <div className="card-frame">
-              <CardFace id={card.def} />
+              <CardFace id={card.def} copy={card.copy} />
             </div>
           </li>
         ))}

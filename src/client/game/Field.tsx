@@ -15,7 +15,7 @@ export function Field({ player }: { player: PlayerId }) {
         const equipment = field.find(({ host }) => host === hero.id);
         return (
           <li key={hero.id} className="hero-slot">
-            <TableCard card={hero} speed={hero.speed} tapped={hero.tapped} ready={readiness(view, hero)} />
+            <TableCard card={hero} speed={hero.speed} tapped={hero.tapped} staysTapped={hero.staysTapped} ready={readiness(view, hero)} />
             {equipment && <TableCard card={equipment} ready={readiness(view, equipment)} asLabel />}
           </li>
         );

@@ -57,6 +57,14 @@ export interface ActionOption {
   targets: TargetStep | null;
 }
 
+/** Tapping a hero to gain its Drops. */
+export interface TapOption {
+  card: CardId;
+  blocked: RuleIssue | null;
+  /** Rings it would give now, given the maximum. */
+  rings: number;
+}
+
 export interface AttackOption {
   card: CardId;
   blocked: RuleIssue | null;
@@ -178,6 +186,17 @@ export function actionOption(state: GameState, playerId: PlayerId, cardId: CardI
   };
 }
 
+export function tapOption(state: GameState, playerId: PlayerId, cardId: CardId): TapOption {
+  const def = defOf(state, cardId);
+  const drops = def.type === 'hero' ? def.drops : 0;
+  const tapIssue = fieldStatus(state, cardId)?.tapped === false ? null : issue('cannot-tap', 'This hero is already tapped.');
+  return {
+    card: cardId,
+    blocked: mainPhaseIssue(state, playerId) ?? tapIssue,
+    rings: Math.min(drops, RULES.maxRings - getPlayer(state, playerId).rings),
+  };
+}
+
 export function attackOption(state: GameState, playerId: PlayerId, cardId: CardId): AttackOption {
   const status = fieldStatus(state, cardId);
 
@@ -228,16 +247,19 @@ function blockPreview(state: GameState, id: CardId, attackerSpeed: number): Defe
 export interface PlayerOptions {
   plays: PlayOption[];
   actions: ActionOption[];
+  taps: TapOption[];
   attacks: AttackOption[];
   endTurn: { blocked: RuleIssue | null };
 }
 
 export function playerOptions(state: GameState, playerId: PlayerId): PlayerOptions {
   const { hand, field } = getPlayer(state, playerId);
+  const heroes = field.filter((id) => defOf(state, id).type === 'hero');
   return {
     plays: hand.map((id) => playOption(state, playerId, id)),
     actions: field.flatMap((id) => cardActions(cardDef(getCard(state, id).def)).map((action) => actionOption(state, playerId, id, action))),
-    attacks: field.filter((id) => defOf(state, id).type === 'hero').map((id) => attackOption(state, playerId, id)),
+    taps: heroes.map((id) => tapOption(state, playerId, id)),
+    attacks: heroes.map((id) => attackOption(state, playerId, id)),
     endTurn: { blocked: mainPhaseIssue(state, playerId) },
   };
 }

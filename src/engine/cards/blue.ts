@@ -32,6 +32,7 @@ export const BLUE_CARDS = [
   {
     id: 'chuck',
     name: 'Sir Charles "Chuck" Hedgehog',
+    shortName: 'Chuck',
     archetype: 'The Hedgehog',
     type: 'hero',
     color: 'blue',

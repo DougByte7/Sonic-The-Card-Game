@@ -10,16 +10,20 @@ export interface Names {
   possessive(id: PlayerId): string;
   /** "You draw", "Bob draws". */
   does(id: PlayerId, verb: string, thirdPerson?: string): string;
+  /** Only the verb: "draw" or "draws". */
+  verb(id: PlayerId, verb: string, thirdPerson?: string): string;
 }
 
 export function createNames(viewer: PlayerId, nicknames: ReadonlyMap<PlayerId, string>): Names {
   const nickname = (id: PlayerId) => nicknames.get(id) ?? 'A player';
   const subject = (id: PlayerId) => (id === viewer ? 'You' : nickname(id));
+  const conjugate = (id: PlayerId, verb: string, thirdPerson = `${verb}s`) => (id === viewer ? verb : thirdPerson);
   return {
     subject,
     object: (id) => (id === viewer ? 'you' : nickname(id)),
     possessive: (id) => (id === viewer ? 'your' : `${nickname(id)}'s`),
-    does: (id, verb, thirdPerson = `${verb}s`) => `${subject(id)} ${id === viewer ? verb : thirdPerson}`,
+    does: (id, verb, thirdPerson) => `${subject(id)} ${conjugate(id, verb, thirdPerson)}`,
+    verb: conjugate,
   };
 }
 

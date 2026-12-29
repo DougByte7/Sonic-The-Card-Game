@@ -11,6 +11,8 @@ export interface CardMatch {
   type?: CardType | 'item';
   color?: Color;
   archetype?: string;
+  /** Text that is part of the card's name. */
+  nameIncludes?: string;
 }
 
 /** Matches a card on the field, from the point of view of the ability's controller. */
@@ -18,6 +20,7 @@ export interface FieldFilter extends CardMatch {
   controller?: 'you' | 'opponent';
   tapped?: boolean;
   maxSpeed?: number;
+  minSpeed?: number;
   /** Only heroes slower than the hero using the ability. */
   slowerThanSource?: true;
   /** "Another": excludes the card using the ability. */
@@ -47,12 +50,16 @@ export type Selector = 'source' | 'host' | 'targets' | { all: FieldFilter };
 export type Effect =
   | { kind: 'draw'; count: number }
   | { kind: 'chooseDiscardFromHand' }
-  | { kind: 'gainRings'; amount: number }
+  /** Rings gained at the start of the player's next turn, after the minimum is applied. */
+  | { kind: 'gainRingsNextTurn'; amount: number }
   | { kind: 'discardFromField'; cards: Selector }
   | { kind: 'returnToHand'; cards: Selector }
   | { kind: 'tap'; cards: Selector }
   | { kind: 'untap'; cards: Selector }
-  | { kind: 'addSpeed'; cards: Selector; amount: number }
+  /** The next time the cards would untap, they stay tapped instead. */
+  | { kind: 'preventNextUntap'; cards: Selector }
+  /** Lasts until the end of the turn, or until the start of the player's next turn. */
+  | { kind: 'addSpeed'; cards: Selector; amount: number; until?: 'yourNextTurn' }
   /** The source takes over the target's current speed. */
   | { kind: 'copySpeed' }
   | { kind: 'addAttack' }
@@ -65,7 +72,15 @@ export type Effect =
   | { kind: 'moveEquipment' }
   | { kind: 'playTargetMoveForFree' }
   | { kind: 'resolveTargetEmerald' }
-  | { kind: 'improveNextTurnDraw' };
+  | { kind: 'improveNextTurnDraw' }
+  /** Makes the player's matching cards cost less until the end of the turn. */
+  | ({ kind: 'reduceCosts' } & CostReduction);
+
+export interface CostReduction {
+  match: CardMatch;
+  amount: number;
+  minimum: number;
+}
 
 export interface Ability {
   targets?: readonly TargetSpec[];
@@ -86,7 +101,7 @@ export interface ActionDef extends Ability {
 export type StaticEffect =
   /** On a hero it applies to itself, on an equipment to its host. */
   | { kind: 'battleSpeed'; role: BattleRole; amount: number }
-  | { kind: 'costReduction'; match: CardMatch; amount: number; minimum: number }
+  | ({ kind: 'costReduction' } & CostReduction)
   | { kind: 'canNegateAttacks' };
 
 export type BattleRole = 'attacking' | 'blocking';
@@ -94,6 +109,8 @@ export type BattleRole = 'attacking' | 'blocking';
 interface CardBase {
   id: string;
   name: string;
+  /** For tight spaces, when the name is long. */
+  shortName?: string;
   color: Color;
   cost: number;
   /** Rules text other than the actions, which carry their own text. */

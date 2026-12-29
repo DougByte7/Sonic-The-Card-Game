@@ -1,6 +1,6 @@
 import { EMERALDS, RULES, type CardRef, type GameEvent } from '../../engine';
 import { CardFace } from '../cards/CardFace';
-import { shortName } from '../cards/cardText';
+import { copyName, shortName } from '../cards/cardText';
 import { Emerald } from '../ui/Emerald';
 import { useTable } from './TableContext';
 
@@ -27,12 +27,12 @@ function SpotlightContent({ event }: { event: GameEvent }) {
       );
     case 'cardsRevealed':
       return (
-        <>
+        <div className="spotlight__reveal">
           {event.cards.map((card) => (
             <SpotlightCard key={card.id} card={card} />
           ))}
           <Headline title="Revealed" detail={`${names.does(event.player, 'use')} the Blue Emerald`} />
-        </>
+        </div>
       );
     case 'attackDeclared':
       return (
@@ -49,8 +49,8 @@ function SpotlightContent({ event }: { event: GameEvent }) {
         </>
       );
     case 'attackBlocked': {
-      const attacker = shortName(event.attacker.def);
-      const blocker = shortName(event.blocker.def);
+      const attacker = `${names.possessive(event.attacker.owner)} ${copyName(event.attacker)}`;
+      const blocker = `${names.possessive(event.blocker.owner)} ${copyName(event.blocker)}`;
       const detail = {
         ringsGained: `${blocker} becomes tapped. No hit.`,
         blockerDiscarded: `${attacker} is faster: ${blocker} is discarded`,
@@ -92,7 +92,7 @@ function Headline({ title, detail }: { title: string; detail?: string }) {
 function SpotlightCard({ card, speed, isLoser = false }: { card: CardRef; speed?: number; isLoser?: boolean }) {
   return (
     <div className="card-frame spotlight__card" data-loser={isLoser || undefined}>
-      <CardFace id={card.def} speed={speed} />
+      <CardFace id={card.def} copy={card.copy} speed={speed} />
     </div>
   );
 }

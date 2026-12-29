@@ -3,6 +3,8 @@ import { COLOR_SYMBOLS, typeLine } from './cardText';
 
 interface CardFaceProps {
   id: DefId;
+  /** Copy number, to tell apart copies of the same card. */
+  copy?: number | undefined;
   /** Current speed, if it can differ from the printed one. */
   speed?: number | undefined;
   /** Current cost, if it can differ from the printed one. */
@@ -10,7 +12,7 @@ interface CardFaceProps {
 }
 
 /** A card drawn with HTML. It fills its container and shows its text only when there is room. */
-export function CardFace({ id, speed, cost }: CardFaceProps) {
+export function CardFace({ id, copy, speed, cost }: CardFaceProps) {
   const def = cardDef(id);
   const printedSpeed = def.type === 'hero' ? def.speed : undefined;
   const shownSpeed = speed ?? printedSpeed;
@@ -26,6 +28,7 @@ export function CardFace({ id, speed, cost }: CardFaceProps) {
       </div>
       <div className="card__art">
         {def.image ? <img src={def.image} alt="" /> : <span className="card__monogram">{def.name.charAt(0)}</span>}
+        {copy !== undefined && <span className="card__copy">#{copy}</span>}
         <span className="card__symbol">{COLOR_SYMBOLS[def.color]}</span>
       </div>
       <div className="card__type">{def.type === 'hero' ? def.archetype : typeLine(def)}</div>

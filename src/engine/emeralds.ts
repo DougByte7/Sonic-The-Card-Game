@@ -31,17 +31,17 @@ export const EMERALDS: Record<EmeraldColor, EmeraldDef> = {
   },
   blue: {
     name: 'Blue Emerald',
-    text: 'On your next turn, instead of drawing 1 card: reveal 3, discard 1, and add the other 2 to your hand.',
+    text: 'On your next turn, instead of drawing 1 card: reveal 3, add 2 to your hand, and discard the other. Each additional pending Blue effect reveals 2 more: keep 1 and discard 1 of them.',
     effects: [{ kind: 'improveNextTurnDraw' }],
   },
   cyan: {
     name: 'Cyan Emerald',
-    text: 'Gain 2 rings.',
-    effects: [{ kind: 'gainRings', amount: 2 }],
+    text: 'At the start of your next turn, after your rings are raised to 3, gain 2 rings.',
+    effects: [{ kind: 'gainRingsNextTurn', amount: 2 }],
   },
   magenta: {
     name: 'Magenta Emerald',
-    text: 'Tap an opposing hero. You gain no rings.',
+    text: 'Tap an opposing hero. You gain no rings. The next time that hero would untap, it stays tapped instead.',
     targets: [
       {
         from: 'field',
@@ -49,7 +49,10 @@ export const EMERALDS: Record<EmeraldColor, EmeraldDef> = {
         prompt: 'Magenta Emerald: choose an opposing hero to tap',
       },
     ],
-    effects: [{ kind: 'tap', cards: 'targets' }],
+    effects: [
+      { kind: 'tap', cards: 'targets' },
+      { kind: 'preventNextUntap', cards: 'targets' },
+    ],
   },
   yellow: {
     name: 'Yellow Emerald',

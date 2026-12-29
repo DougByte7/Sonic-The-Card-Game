@@ -26,7 +26,9 @@ export function eliminate(ctx: Context, playerId: PlayerId, reason: EliminationR
     emeralds: [],
     emeraldDiscard: [],
     nextAttackUnblockable: false,
-    improvedDraw: false,
+    improvedDraws: 0,
+    pendingRings: 0,
+    costReductions: [],
   });
 
   const [survivor, ...others] = livingPlayers(state);

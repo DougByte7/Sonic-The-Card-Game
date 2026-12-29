@@ -59,21 +59,21 @@ export function heroSpeed(state: GameState, id: CardId, role?: BattleRole): numb
     .filter((effect) => effect.role === role)
     .reduce((sum, effect) => sum + effect.amount, 0);
 
-  return (status.copiedSpeed ?? def.speed) + status.speedBonus + battleBonus;
+  return (status.copiedSpeed ?? def.speed) + status.speedBonus + status.lastingSpeedBonus + battleBonus;
 }
 
 export function canNegateAttacks(state: GameState, id: CardId): boolean {
   return staticsOf(state, id).some((effect) => effect.kind === 'canNegateAttacks');
 }
 
-/** Cost of a card in its owner's hand after continuous reductions, before any hero discount. */
+/** Cost of a card in its owner's hand after all reductions, before any hero discount. */
 export function costToPlay(state: GameState, id: CardId): number {
   const def = defOf(state, id);
-  return getPlayer(state, getCard(state, id).owner)
-    .field.flatMap((fieldCard) => staticsOf(state, fieldCard))
-    .filter((effect) => effect.kind === 'costReduction')
-    .filter((effect) => matchesCard(def, effect.match))
-    .reduce((cost, effect) => Math.min(cost, Math.max(effect.minimum, cost - effect.amount)), def.cost);
+  const { field, costReductions } = getPlayer(state, getCard(state, id).owner);
+  const continuous = field.flatMap((fieldCard) => staticsOf(state, fieldCard)).filter((effect) => effect.kind === 'costReduction');
+  return [...continuous, ...costReductions]
+    .filter(({ match }) => matchesCard(def, match))
+    .reduce((cost, { amount, minimum }) => Math.min(cost, Math.max(minimum, cost - amount)), def.cost);
 }
 
 export function canHold(state: GameState, hero: CardId, equipment: CardDef): boolean {
@@ -100,6 +100,7 @@ export function matchesFieldFilter(
   if (filter.controller && (filter.controller === 'you') !== (card.owner === actor.player)) return false;
   if (filter.tapped !== undefined && card.status.tapped !== filter.tapped) return false;
   if (filter.maxSpeed !== undefined && heroSpeed(state, id) > filter.maxSpeed) return false;
+  if (filter.minSpeed !== undefined && heroSpeed(state, id) < filter.minSpeed) return false;
   if (filter.slowerThanSource && !(actor.source && heroSpeed(state, id) < heroSpeed(state, actor.source))) return false;
   if (filter.excludeSource && id === actor.source) return false;
   if (filter.unequipped && equipmentOn(state, id)) return false;

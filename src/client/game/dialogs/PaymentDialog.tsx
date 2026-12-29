@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { CardId, CardRef, Command } from '../../../engine';
-import { cardName, shortName } from '../../cards/cardText';
+import { cardName, copyName } from '../../cards/cardText';
 import { Dialog } from '../../ui/Dialog';
 import { plural } from '../names';
 import { useTable } from '../TableContext';
@@ -43,7 +43,7 @@ export function PaymentDialog({ payment, onConfirm, onCancel }: PaymentDialogPro
 
   return (
     <Dialog
-      title={`Play ${cardName(card.def)}`}
+      title={`Play ${cardName(card.def)} #${card.copy}`}
       onClose={onCancel}
       footer={
         <>
@@ -102,7 +102,7 @@ export function PaymentDialog({ payment, onConfirm, onCancel }: PaymentDialogPro
               hero && (
                 <label key={id} className="choice">
                   <input type="radio" name="discount" checked={discount === id} onChange={() => setDiscount(id)} />
-                  {shortName(hero.def)} <b>−{value}</b>
+                  {copyName(hero)} <b>−{value}</b>
                 </label>
               )
             );
@@ -119,7 +119,7 @@ export function PaymentDialog({ payment, onConfirm, onCancel }: PaymentDialogPro
               candidate && (
                 <label key={id} className="choice">
                   <input type="checkbox" checked={discard.includes(id)} onChange={() => toggleDiscard(id)} />
-                  {shortName(candidate.def)}
+                  {copyName(candidate)}
                 </label>
               )
             );

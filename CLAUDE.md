@@ -36,8 +36,9 @@ Fan-made, non-commercial card game for 2 to 4 players in the browser. Architectu
 Confirmed by the owner. Do not reinterpret them.
 
 **Turn and costs**
-- "This turn" is the current turn, whoever plays the card. Every Speed bonus ends with it.
+- "This turn" is the current turn, whoever plays the card. Every Speed bonus ends with it, except Rage's, which lasts until the start of its player's next turn.
 - Several Tails stack, but an Item never costs less than 1.
+- The hero discount only accepts a hero from the hand, never from the field.
 - The hero discount uses the discarded hero's printed cost, compared with the card's cost after reductions.
 - Mulligans stop at a hand of 1 card.
 - A hero that leaves the field and returns is a new hero, with its actions and attack available.

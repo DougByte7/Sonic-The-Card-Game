@@ -34,11 +34,12 @@ export interface PlayerView {
   discard: CardRef[];
   handKept: boolean;
   nextAttackUnblockable: boolean;
-  improvedDraw: boolean;
+  improvedDraws: number;
+  pendingRings: number;
   eliminated: EliminationReason | null;
 }
 
-export interface FieldCardView extends CardRef, Pick<FieldStatus, 'tapped' | 'host' | 'extraHits' | 'nextAttackUnblockable'> {
+export interface FieldCardView extends CardRef, Pick<FieldStatus, 'tapped' | 'staysTapped' | 'host' | 'extraHits' | 'nextAttackUnblockable'> {
   /** Current speed of a hero; 0 for equipment. */
   speed: number;
 }
@@ -85,13 +86,14 @@ function playerView(state: GameState, id: PlayerId): PlayerView {
     field: player.field.flatMap((cardId) => {
       const card = getCard(state, cardId);
       if (!card.status) return [];
-      const { tapped, host, extraHits, nextAttackUnblockable } = card.status;
-      return [{ ...cardRef(card), tapped, host, extraHits, nextAttackUnblockable, speed: heroSpeed(state, cardId) }];
+      const { tapped, staysTapped, host, extraHits, nextAttackUnblockable } = card.status;
+      return [{ ...cardRef(card), tapped, staysTapped, host, extraHits, nextAttackUnblockable, speed: heroSpeed(state, cardId) }];
     }),
     discard: player.discard.map((cardId) => cardRef(getCard(state, cardId))),
     handKept: player.handKept,
     nextAttackUnblockable: player.nextAttackUnblockable,
-    improvedDraw: player.improvedDraw,
+    improvedDraws: player.improvedDraws,
+    pendingRings: player.pendingRings,
     eliminated: player.eliminated,
   };
 }
