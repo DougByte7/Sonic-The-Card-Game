@@ -12,6 +12,8 @@ export function beginTurn(ctx: Context, playerId: PlayerId): void {
   state.turn = { player: playerId, number: state.turn.number + 1, movesPlayed: 0 };
   events.push({ type: 'turnStarted', player: playerId, turn: state.turn.number });
 
+  player.field.forEach((id) => setTapped(ctx, id, false));
+
   player.rings = Math.max(player.rings, RULES.turnStartRings);
   if (player.improvedDraw) improvedDraw(ctx, playerId);
   else drawCards(ctx, playerId, 1);
@@ -46,7 +48,6 @@ function improvedDraw(ctx: Context, playerId: PlayerId): void {
 export function passTurn(ctx: Context): void {
   const { state } = ctx;
   const current = getPlayer(state, state.turn.player);
-  current.field.forEach((id) => setTapped(ctx, id, false));
   current.turnsCompleted += 1;
 
   for (const card of Object.values(state.cards)) {

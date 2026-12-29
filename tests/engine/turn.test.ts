@@ -13,12 +13,19 @@ describe('turn structure', () => {
     expect(game.player('B').hand).toEqual(['B.sonic']);
   });
 
-  it('untaps only the cards of the player whose turn ends', () => {
+  it('untaps only the cards of the player whose turn begins', () => {
     const game = scenario({ field: [{ hero: 'sonic', tapped: true }] }, { field: [{ hero: 'marine', tapped: true }] }).endTurn();
-    expect(game.tapped('A.sonic')).toBe(false);
-    expect(game.tapped('B.marine')).toBe(true);
-    game.endTurn('B');
+    expect(game.tapped('A.sonic')).toBe(true);
     expect(game.tapped('B.marine')).toBe(false);
+    game.endTurn('B');
+    expect(game.tapped('A.sonic')).toBe(false);
+  });
+
+  it('untaps before drawing', () => {
+    const { events } = scenario({}, { field: [{ hero: 'marine', tapped: true }] }).endTurn();
+    const types = events.map(({ type }) => type);
+    expect(types.indexOf('cardUntapped')).toBeGreaterThan(types.indexOf('turnStarted'));
+    expect(types.findIndex((type) => /draw/i.test(type))).toBeGreaterThan(types.indexOf('cardUntapped'));
   });
 
   it('expires speed bonuses and action uses at the end of the turn', () => {

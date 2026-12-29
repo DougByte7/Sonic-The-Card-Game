@@ -5,6 +5,10 @@ related characters are trademarks and property of SEGA. This project is not
 affiliated with or endorsed by SEGA. The MIT License applies only to the
 original source code, not to SEGA's intellectual property.
 
+## How to play
+
+The full rules are in [RULES.md](RULES.md), in Brazilian Portuguese.
+
 ## Run it
 
 Requires Node.js 22.12 or newer and [pnpm](https://pnpm.io/installation).

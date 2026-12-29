@@ -1,6 +1,6 @@
 # Sonic The Card Game
 
-Fan-made, non-commercial card game for 2 to 4 players in the browser. Architecture, commands and how to add card images are in [README.md](README.md).
+Fan-made, non-commercial card game for 2 to 4 players in the browser. Architecture, commands and how to add card images are in [README.md](README.md). The game rules are in [RULES.md](RULES.md).
 
 ## Ground rules
 
@@ -17,6 +17,10 @@ Fan-made, non-commercial card game for 2 to 4 players in the browser. Architectu
 - What a player can do, and why not, belongs in `src/engine/options.ts`. The client shows it and commands are validated against it; do not add rules to the client.
 - Hidden information must never reach a client. New state goes through `viewFor` (`view.ts`) and new events through `redactEvent` (`events.ts`).
 - Every card and emerald has tests in `tests/engine/`, written with `scenario.ts`. A change to a rule needs one. The random full games also check invariants and leaks.
+
+## Rules file
+
+[RULES.md](RULES.md) is the rulebook for players. Whenever a rule changes, update it in the same change. Always write it in Brazilian Portuguese (pt-BR), even though the code, the interface and the other docs are in English.
 
 ## Decisions file
 
